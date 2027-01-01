@@ -11,23 +11,15 @@ public class Pawn extends Pieces {
     public boolean isTileValid(int startRank, int startFile, int endRank, int endFile) {
         int fileDiff = Math.abs(endFile - startFile);
         int rankDiff = Math.abs(endRank - startRank);
-        boolean postion = startFile == 1 || startFile == 6;
-        //TODO: Add capyour
+        boolean atStartingFile = startFile == 1 || startFile == 6;
+        boolean movingForward = this.isWhite() ? endFile > startFile : endFile < startFile;
 
-        if (postion) {
-            if (this.isWhite()) {
-                return ((fileDiff == 1) || (fileDiff == 2)) && ((rankDiff == 0) && endFile > startFile);
-            } else {
-                return ((fileDiff == 1) || (fileDiff == 2)) && ((rankDiff == 0) && startFile > endFile);
-            }
-        } else {
-            if (this.isWhite()) {
-                return (fileDiff == 1) && ((rankDiff == 0) && endFile > startFile);
-            } else {
-                return (fileDiff == 1) && ((rankDiff == 0) && startFile > endFile);
-            }
-        }
-        
+        if (!movingForward) return false;
+
+        boolean straightMove = rankDiff == 0 && ((atStartingFile && fileDiff <= 2) || fileDiff == 1);
+        boolean captureMove = rankDiff == 1 && fileDiff == 1;
+
+        return straightMove || captureMove;
     }
     
 }

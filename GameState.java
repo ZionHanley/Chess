@@ -10,11 +10,14 @@ public class GameState {
     boolean colorFlag = true;
     boolean highlightFlag = false;
     boolean exitflag = false;
+    boolean checkFlag = true;
+    boolean checkmateFlag = false;
+    boolean staleflag = false;
     int[] selection;
     int[] move;
 
     public GameState() {
-        myObjBoard.setBoard();
+        myObjBoard.setBoard_Test();
     }
 
     public void update() {
@@ -27,6 +30,7 @@ public class GameState {
 
         System.out.print("Enter command | select | move | highlight | pass | quit | ... "); command = System.console().readLine();
 
+        // TODO: Add a second move history that uses Algebraic Notation
         // TODO: if ("a1h8".equals(command) ) {command == "select and move";}
 
         switch (command.toLowerCase()) {
@@ -41,6 +45,30 @@ public class GameState {
             }
 
             case "move" -> {
+                if (checkFlag == true) {
+                    while (true) {
+                        
+                        if (exitflag == true) {
+                            exitflag = false;
+                            return;
+                        }
+
+                        if (activePiece.white != colorFlag) {
+                            System.err.println("Not the right team");
+                            return;
+                        }
+
+                        System.out.print("Enter your move: ");
+
+                        move = getInput();
+                        if (myObjBoard.validateMove(selection, move, colorFlag, activePiece)) {
+                            myObjBoard.movePiece(selection[0], selection[1], move[0], move[1]);
+                            break;
+                        } else {
+                            System.err.println("Invalid move. Please try again.");
+                        }
+                    }
+                }
                 if (activePiece == null) {
                     System.err.println("No Piece selected");
                     return;
@@ -62,12 +90,23 @@ public class GameState {
                         }
                     }
                 }
+                if (checkFlag == true) {printCheckmate();}
             }
 
             case "select" -> {
+                                
                 System.out.print("Enter your selection: ");
                 selection = getInput();
-                activePiece = myObjBoard.getPiece(selection[0], selection[1]);
+
+                while (true) { 
+                    activePiece = myObjBoard.getPiece(selection[0], selection[1]);
+                    if (activePiece.white != colorFlag) {
+                        System.err.println("Not the right team");
+                        return;
+                    }   
+                    if (!(activePiece == null)) break;
+                }
+                
                 return;
             }
 
@@ -165,5 +204,13 @@ public class GameState {
         } else {
             myObjBoard.printReverse(); System.out.println("Black's turn");
         }
+    }
+    private void printCheckmate() {
+        System.out.println("Checkmate!!");
+        System.exit(0);
+    }
+    private void printStalemate() {
+        System.out.println("Stalemate!!");
+        System.exit(0);
     }
 }
